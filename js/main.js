@@ -157,3 +157,38 @@ $(document).ready(function(){
     }
   });
 });
+
+
+// Counter animation function
+function animateCounter(counter) {
+    const target = +counter.getAttribute("data-target");
+    const speed = 50; // smaller = faster
+
+    let count = 0;
+    const updateCount = () => {
+        if (count < target) {
+            count += Math.ceil(target / 100); // smooth increment
+            counter.innerText = count > target ? target : count;
+            requestAnimationFrame(updateCount);
+        }
+    };
+    updateCount();
+}
+
+// Intersection Observer to trigger when visible
+const counters = document.querySelectorAll(".counter");
+const observer = new IntersectionObserver(
+    entries => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                animateCounter(entry.target);
+                observer.unobserve(entry.target); // run once
+            }
+        });
+    },
+    { threshold: 0.5 } // trigger when 50% visible
+);
+
+counters.forEach(counter => {
+    observer.observe(counter);
+});
